@@ -15,6 +15,7 @@
   main { max-width: 900px; margin: 0 auto; padding: 16px; }
   .card { background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.1); padding: 16px; margin-bottom: 16px; }
   h2 { color: var(--verde); margin-top: 0; }
+  h3 { color: var(--verde); }
   label { display: block; margin: 8px 0 4px; font-weight: bold; font-size: .9rem; }
   input, select, textarea { width: 100%; padding: 10px; border: 1px solid var(--borda); border-radius: 6px; font-size: 1rem; }
   button { background: var(--verde); color: #fff; border: 0; border-radius: 6px; padding: 10px 16px; cursor: pointer; font-size: 1rem; }
@@ -30,6 +31,17 @@
   .hidden { display: none; }
   .link { background: none; color: var(--verde); text-decoration: underline; padding: 0; }
   small { color: #6b7280; }
+  /* Abas (restauradas do app antigo: Início / Serviços / Estatísticas / Configurações) */
+  .abas { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .aba-btn { background: #fff; color: var(--verde); border: 1px solid var(--borda); flex: 1 1 120px; }
+  .aba-btn.ativa { background: var(--verde); color: #fff; border-color: var(--verde); }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat-card { background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.1); padding: 16px; text-align: center; }
+  .stat-numero { font-size: 1.5rem; font-weight: bold; color: var(--verde); margin: 6px 0 2px; }
+  .chart-box { position: relative; height: 280px; }
+  table.custos { width: 100%; border-collapse: collapse; }
+  table.custos th, table.custos td { border-bottom: 1px solid var(--borda); padding: 8px 4px; text-align: left; }
+  table.custos td:last-child, table.custos th:last-child { text-align: right; }
 </style>
 </head>
 <body>
@@ -59,34 +71,77 @@
 
   <!-- App -->
   <section id="tela-app" class="hidden">
-    <div class="card">
-      <h2>Estatísticas gerais</h2>
-      <div id="stats-gerais">Carregando…</div>
+    <nav class="abas" aria-label="Abas principais">
+      <button class="aba-btn ativa" data-aba="inicio" onclick="mostrarAba('inicio')">🏠 Início</button>
+      <button class="aba-btn" data-aba="servicos" onclick="mostrarAba('servicos')">🔧 Serviços</button>
+      <button class="aba-btn" data-aba="estatisticas" onclick="mostrarAba('estatisticas')">📊 Estatísticas</button>
+      <button class="aba-btn" data-aba="config" onclick="mostrarAba('config')">⚙️ Configurações</button>
+    </nav>
+
+    <!-- Aba Início -->
+    <div id="aba-inicio">
+      <div class="card">
+        <h2>Meus veículos</h2>
+        <div id="lista-veiculos">Carregando…</div>
+      </div>
+
+      <div class="card">
+        <h2>Adicionar veículo</h2>
+        <label for="v-nome">Nome / marca</label>
+        <input id="v-nome" placeholder="Ex.: Honda CG 160">
+        <label for="v-modelo">Modelo</label>
+        <input id="v-modelo" placeholder="Ex.: CG 160 Fan">
+        <label for="v-ano">Ano</label>
+        <input id="v-ano" type="number" placeholder="2023">
+        <label for="v-placa">Placa</label>
+        <input id="v-placa" placeholder="ABC1D23 ou ABC-1234">
+        <label for="v-km">Quilometragem atual</label>
+        <input id="v-km" type="number" min="0" step="1" placeholder="0">
+        <div style="margin-top:12px"><button onclick="adicionarVeiculo()">Adicionar veículo</button></div>
+      </div>
     </div>
 
-    <div class="card">
-      <h2>Adicionar veículo</h2>
-      <label for="v-nome">Nome / marca</label>
-      <input id="v-nome" placeholder="Ex.: Honda CG 160">
-      <label for="v-modelo">Modelo</label>
-      <input id="v-modelo" placeholder="Ex.: CG 160 Fan">
-      <label for="v-ano">Ano</label>
-      <input id="v-ano" type="number" placeholder="2023">
-      <label for="v-placa">Placa</label>
-      <input id="v-placa" placeholder="ABC1D23 ou ABC-1234">
-      <label for="v-km">Quilometragem atual</label>
-      <input id="v-km" type="number" min="0" step="1" placeholder="0">
-      <div style="margin-top:12px"><button onclick="adicionarVeiculo()">Adicionar veículo</button></div>
+    <!-- Aba Serviços -->
+    <div id="aba-servicos" class="hidden">
+      <div id="detalhe-veiculo"><div class="card"><p>Escolha um veículo na aba <strong>Início</strong> e toque em “Ver serviços / alertas”.</p></div></div>
     </div>
 
-    <div class="card">
-      <h2>Meus veículos</h2>
-      <div id="lista-veiculos">Carregando…</div>
+    <!-- Aba Estatísticas / Despesas (a que faltava) -->
+    <div id="aba-estatisticas" class="hidden">
+      <div class="stats-grid">
+        <div class="stat-card"><div>🏍️ Quilômetros rodados</div><div class="stat-numero" id="stat-km">0</div><small>soma das motos</small></div>
+        <div class="stat-card"><div>🔧 Serviços realizados</div><div class="stat-numero" id="stat-servicos">0</div><small>todos os veículos</small></div>
+        <div class="stat-card"><div>💰 Total gasto</div><div class="stat-numero" id="stat-total">R$ 0,00</div><small>em manutenção</small></div>
+        <div class="stat-card"><div>📅 Média mensal</div><div class="stat-numero" id="stat-media-mensal">R$ 0,00</div><small>últimos 6 meses</small></div>
+      </div>
+
+      <div class="card">
+        <h2>Despesas de manutenção — custos por categoria</h2>
+        <div id="grafico-vazio"><p>Nenhum serviço com custo registrado ainda. Lance um serviço na aba Serviços para o gráfico aparecer.</p></div>
+        <div class="chart-box hidden" id="grafico-box"><canvas id="costChart"></canvas></div>
+        <div id="tabela-custos" style="margin-top:16px"></div>
+      </div>
+
+      <div class="card">
+        <h2>Resumo</h2>
+        <p>Custo médio por serviço: <strong id="stat-media">R$ 0,00</strong></p>
+        <h3>Próximas manutenções</h3>
+        <div id="proximas-manutencoes">Carregando…</div>
+      </div>
+      <div id="stats-gerais" class="hidden"></div>
     </div>
 
-    <div id="detalhe-veiculo"></div>
+    <!-- Aba Configurações -->
+    <div id="aba-config" class="hidden">
+      <div class="card">
+        <h2>Configurações de manutenção</h2>
+        <p>Intervalos padrão usados nos alertas: troca de óleo a cada 3.000 km, freios 5.000 km, revisão geral 6.000 km, pneu 10.000 km e correia 15.000 km. Eles são criados automaticamente para cada veículo novo e podem ser ajustados por veículo na API.</p>
+        <p><small>A edição visual por veículo volta junto com os prints de referência — por enquanto os alertas já usam esses intervalos.</small></p>
+      </div>
+    </div>
   </section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="/js/app.js"></script>
 </body>
 </html>
